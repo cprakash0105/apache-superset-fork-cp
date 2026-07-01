@@ -39,7 +39,7 @@ import zlib
 from collections.abc import Iterable, Iterator, Sequence
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from email.mime.application import MIMEApplication
 from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
@@ -453,7 +453,7 @@ def cast_to_num(value: float | int | str | None) -> float | int | None:
         return None
 
 
-def cast_to_boolean(value: Any) -> bool | None:
+def cast_to_boolean(value: bool | int | float | str | datetime | None) -> bool | None:
     """Casts a value to an int/float
 
     >>> cast_to_boolean(1)
@@ -553,7 +553,7 @@ def markdown(raw: str, markup_wrap: bool | None = False) -> str:
     # nh3 preserves supported link attributes and enforces a safe rel value.
     safe = nh3.clean(safe, tags=safe_markdown_tags, attributes=safe_markdown_attrs)
     if markup_wrap:
-        safe = Markup(safe)
+        safe = Markup(safe)  # noqa: S704
     return safe
 
 
@@ -989,7 +989,7 @@ def recipients_string_to_list(address_string: str | None) -> list[str]:
     return [x.strip() for x in address_string_list if x.strip()]
 
 
-def choicify(values: Iterable[Any]) -> list[tuple[Any, Any]]:
+def choicify(values: Iterable[InputType]) -> list[tuple[InputType, InputType]]:
     """Takes an iterable and makes an iterable of tuples with it"""
     return [(v, v) for v in values]
 
@@ -1756,7 +1756,7 @@ def map_sql_type_to_inferred_type(sql_type: Optional[str]) -> str:
     return "string"  # If no match is found, return "string" as default
 
 
-def get_metric_type_from_column(column: Any, datasource: Explorable) -> str:
+def get_metric_type_from_column(column: object, datasource: Explorable) -> str:
     """
     Determine the metric type from a given column in a datasource.
 
@@ -2120,7 +2120,7 @@ def apply_max_row_limit(
     return max_limit
 
 
-def create_zip(files: dict[str, Any]) -> BytesIO:
+def create_zip(files: dict[str, bytes]) -> BytesIO:
     buf = BytesIO()
     with ZipFile(buf, "w") as bundle:
         for filename, contents in files.items():
@@ -2177,9 +2177,9 @@ def remove_extra_adhoc_filters(form_data: dict[str, Any]) -> None:
         ]
 
 
-def to_int(v: Any, value_if_invalid: int = 0) -> int:
+def to_int(v: int | float | str | None, value_if_invalid: int = 0) -> int:
     try:
-        return int(v)
+        return int(v)  # type: ignore[arg-type]
     except (ValueError, TypeError):
         return value_if_invalid
 
